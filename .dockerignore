@@ -1,0 +1,19 @@
+# 构建上下文瘦身：依赖、产物、本地环境文件、备份与文档都不进镜像
+node_modules
+.next
+.git
+.github
+.env*
+!.env.example
+backups
+packages
+.screenshots
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+docs
+AGENTS.md
+README.md
+SAAS-ROADMAP.md
+Dockerfile
+compose.yaml
+deploy

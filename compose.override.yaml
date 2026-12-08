@@ -1,0 +1,6 @@
+# 本地开发/验收用覆盖文件：把 db 暴露到宿主 3307，供 scripts/migrate.mjs 从宿主机直连。
+# docker compose 会自动合并本文件；不想要宿主访问时删掉 ports 即可。
+services:
+  db:
+    ports:
+      - "3307:3306"

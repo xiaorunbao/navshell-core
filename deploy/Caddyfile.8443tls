@@ -1,0 +1,19 @@
+# 8443 + 受信证书：Domain 走 HTTPS，避开未备案域名的明文 HTTP 拦截
+https://autonav.de5.net:8443 {
+	tls /etc/caddy/certs/fullchain.pem /etc/caddy/certs/key.pem
+
+	encode zstd gzip
+
+	reverse_proxy web:3000 {
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

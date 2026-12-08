@@ -1,0 +1,82 @@
+# 生产编排：db + web + Caddy（自动 HTTPS）
+# 用法见 docs/部署到公网.md；不要把 .env 提交进仓库。
+name: nav-web-prod
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: nav
+      MYSQL_USER: nav_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请在 .env 设置 MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请在 .env 设置 MYSQL_ROOT_PASSWORD}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+    volumes:
+      - nav-prod-db-data:/var/lib/mysql
+      - ./deploy/seed/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    ports:
+      # 只绑本机，供构建期连库与运维脚本使用；不要对公网开放
+      - "127.0.0.1:3307:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  web:
+    image: nav-web:prod
+    build:
+      context: .
+      # 构建期 Next 预渲染要连库：借宿主机 3307，所以 build 走 host 网络
+      network: host
+      args:
+        DATABASE_URL: ${BUILD_DATABASE_URL:-mysql://nav_app:nav_app_pwd@127.0.0.1:3307/nav}
+        # 构建期也要用对外地址：静态页的 canonical / og:url 在 build 时就算好并固化，
+        # 只改运行期会留下「sitemap 带 8443、静态页不带」的不一致
+        APP_URL: ${APP_URL:-https://autonav.de5.net}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql://nav_app:${MYSQL_PASSWORD}@db:3306/nav
+      APP_URL: ${APP_URL:-https://autonav.de5.net}
+      NAV_AUTH_SECRET: ${NAV_AUTH_SECRET:?请在 .env 设置 NAV_AUTH_SECRET}
+      NAV_LEAD_SECRET: ${NAV_LEAD_SECRET:?请在 .env 设置 NAV_LEAD_SECRET}
+      NAV_DEMO_ACCOUNT: ${NAV_DEMO_ACCOUNT:-admin}
+      NAV_DEMO_PASSWORD: ${NAV_DEMO_PASSWORD:?请在 .env 设置 NAV_DEMO_PASSWORD}
+      NAV_ADMIN_NAME: ${NAV_ADMIN_NAME:-站点管理员}
+      NAV_SETUP_TOKEN: ${NAV_SETUP_TOKEN:-}
+      NAV_SHOW_DEMO: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  nav-prod-db-data:
+  caddy-data:
+  caddy-config:

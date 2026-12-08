@@ -1,0 +1,63 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# local preview screenshots
+/.screenshots/
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+# 模板不含真实密钥，提交以便源码包用户直接复制
+!.env.example
+# 生产模板不含真实密钥，提交以便部署时复制
+!.env.production.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+# 本地备份产物（backup.mjs 输出）
+backups/
+
+# 数据包产物（数据不随代码分发，按客户单独交付）
+/packages/
+
+# 源码分发产物（构建时生成，不进仓库）
+/data/downloads/
+
+# OG 分享图生成的中间产物（HTML/PNG 用完即删，只保留 public/og 成品）
+/.og-tmp/
+
+# 演示视频与截图属发布产物，体积大且可重生成，不进仓库
+/.demo-video/
+/docs/navshell-quickstart.mp4

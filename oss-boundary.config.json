@@ -1,0 +1,151 @@
+{
+  "$comment": "开源边界单一事实源：zone=cloud 的文件不进公开仓，zone=core 的文件必须能独立编译。规则自上而下匹配，先命中者生效，未命中默认 core。",
+  "version": 1,
+  "defaultZone": "core",
+  "rules": [
+    {
+      "glob": "src/lib/license.ts",
+      "zone": "core",
+      "reason": "域名白名单是明文可删的占位实现，不构成防护，公开不损失什么"
+    },
+    {
+      "glob": "src/lib/alert.ts",
+      "zone": "core",
+      "reason": "告警是运维能力，webhook 走环境变量，机制公开不泄密"
+    },
+    {
+      "glob": "src/lib/analytics.ts",
+      "zone": "core",
+      "reason": "点击统计与排行榜是导航站前台能力，属于公开范围"
+    },
+    {
+      "glob": "src/lib/bot.ts",
+      "zone": "core",
+      "reason": "UA 过滤是统计口径的一部分，正则公开也绕不过，藏起来只会让自部署的人统计失真"
+    },
+    {
+      "glob": ".github/workflows/publish-opensource.yml",
+      "zone": "exclude",
+      "reason": "私有仓的发布流水线，公开仓里没有远端令牌也没有意义"
+    },
+    { "glob": ".github/workflows/ci.yml", "zone": "core", "reason": "公开仓也跑同一套 CI" },
+    { "glob": "scripts/_probe*.mjs", "zone": "exclude", "reason": "临时探针脚本，不进任何仓" },
+    { "glob": "scripts/publish-opensource.mjs", "zone": "exclude", "reason": "私有仓的发布工具，公开仓不需要，且内含令牌拼接逻辑" },
+    { "glob": ".screenshots/**", "zone": "exclude", "reason": "本地截图缓存" },
+    { "glob": ".demo-video/**", "zone": "exclude", "reason": "本地演示素材缓存" },
+    { "glob": ".cmp/**", "zone": "exclude", "reason": "本地比对目录" },
+    {
+      "glob": "src/components/start-view.tsx",
+      "zone": "core",
+      "reason": "落地页；公开版改成直接下载，不做留资表单",
+      "override": "oss-core-overrides/src/components/start-view.tsx"
+    },
+    {
+      "glob": "src/components/pricing-view.tsx",
+      "zone": "core",
+      "reason": "定价页；公开版改成生成报价单，不做下单",
+      "override": "oss-core-overrides/src/components/pricing-view.tsx"
+    },
+    {
+      "glob": "src/app/(site)/pricing/page.tsx",
+      "zone": "core",
+      "reason": "公开版这一页是可打开的报价单，不受商业化开关门禁",
+      "override": "oss-core-overrides/src/app/(site)/pricing/page.tsx"
+    },
+    { "glob": "oss-core-overrides/**", "zone": "exclude", "reason": "公开版替换件，仅导出时使用" },
+    {
+      "glob": "package.json",
+      "zone": "core",
+      "reason": "脚本清单",
+      "override": "oss-core-overrides/package.json"
+    },
+    {
+      "glob": "src/lib/commerce.ts",
+      "zone": "cloud",
+      "reason": "付费开关背后的商品与交付口径",
+      "override": "oss-core-overrides/src/lib/commerce.ts"
+    },
+    { "glob": "src/lib/orders.ts", "zone": "cloud", "reason": "订单与收款" },
+    {
+      "glob": "src/lib/payment.ts",
+      "zone": "cloud",
+      "reason": "支付渠道",
+      "override": "oss-core-overrides/src/lib/payment.ts"
+    },
+    { "glob": "src/lib/leads.ts", "zone": "cloud", "reason": "线索库" },
+    { "glob": "src/lib/leads-shared.ts", "zone": "cloud", "reason": "线索字段与校验" },
+    { "glob": "src/lib/funnel.ts", "zone": "cloud", "reason": "漏斗聚合" },
+    { "glob": "src/lib/funnel-shared.ts", "zone": "cloud", "reason": "漏斗事件口径" },
+    { "glob": "src/app/api/orders/**", "zone": "cloud", "reason": "下单接口" },
+    { "glob": "src/app/api/leads/**", "zone": "cloud", "reason": "留资接口" },
+    {
+      "glob": "src/app/api/funnel/event/route.ts",
+      "zone": "cloud",
+      "reason": "埋点写入漏斗表",
+      "override": "oss-core-overrides/src/app/api/funnel/event/route.ts"
+    },
+    { "glob": "src/app/api/funnel/**", "zone": "cloud", "reason": "漏斗查询接口" },
+    {
+      "glob": "src/app/api/source/route.ts",
+      "zone": "core",
+      "reason": "免费源码下载入口",
+      "override": "oss-core-overrides/src/app/api/source/route.ts"
+    },
+    {
+      "glob": "src/app/api/sample/[id]/route.ts",
+      "zone": "core",
+      "reason": "样品下载入口",
+      "override": "oss-core-overrides/src/app/api/sample/[id]/route.ts"
+    },
+    {
+      "glob": "src/app/api/analytics/**",
+      "zone": "core",
+      "reason": "排行榜、浏览量、趋势图三个接口支撑的是前台页面，页面在公开仓，接口就必须在公开仓"
+    },
+    { "glob": "src/app/api/admin/orders/**", "zone": "cloud", "reason": "订单后台接口" },
+    { "glob": "src/app/api/admin/leads/**", "zone": "cloud", "reason": "线索后台接口" },
+    { "glob": "src/app/api/admin/funnel/**", "zone": "cloud", "reason": "漏斗后台接口" },
+
+    { "glob": "src/app/(site)/admin/orders/**", "zone": "cloud", "reason": "订单后台页" },
+    { "glob": "src/app/(site)/admin/leads/**", "zone": "cloud", "reason": "线索后台页" },
+    { "glob": "src/app/(site)/admin/funnel/**", "zone": "cloud", "reason": "漏斗后台页" },
+    { "glob": "src/components/admin-orders-view.tsx", "zone": "cloud", "reason": "订单后台视图" },
+    { "glob": "src/components/admin-leads-view.tsx", "zone": "cloud", "reason": "线索后台视图" },
+    { "glob": "src/components/admin-funnel-view.tsx", "zone": "cloud", "reason": "漏斗后台视图" },
+
+    { "glob": "tests/funnel.test.mjs", "zone": "cloud", "reason": "私有模块的单测" },
+    { "glob": "tests/leads.test.mjs", "zone": "cloud", "reason": "私有模块的单测" },
+    { "glob": "tests/license.test.mjs", "zone": "cloud", "reason": "私有模块的单测" },
+
+    { "glob": "scripts/import-nav-data.mjs", "zone": "cloud", "reason": "数据包导入管线" },
+    { "glob": "scripts/export-package.mjs", "zone": "cloud", "reason": "数据包导出管线" },
+    { "glob": "scripts/package-sample.mjs", "zone": "cloud", "reason": "样品包切片" },
+    { "glob": "scripts/verify-nav-data.mjs", "zone": "cloud", "reason": "数据体检口径" },
+    { "glob": "scripts/fetch-icons.mjs", "zone": "cloud", "reason": "图标抓取与清洗" },
+    { "glob": "scripts/export-nav-seed.mjs", "zone": "cloud", "reason": "种子数据导出" },
+    { "glob": "scripts/repair-nav-links.mjs", "zone": "cloud", "reason": "链接修复策略" },
+    { "glob": "scripts/license-domain.mjs", "zone": "cloud", "reason": "授权签发" },
+    { "glob": "scripts/migrate-crawler-tables.mjs", "zone": "cloud", "reason": "采集库结构" },
+    { "glob": "scripts/cutover-b4.mjs", "zone": "cloud", "reason": "投放切流脚本" },
+    { "glob": "scripts/gen-og.mjs", "zone": "cloud", "reason": "硬编码本机 Chrome/ffmpeg 路径，作者机器专用" },
+
+    { "glob": "docs/落地计划-免费壳与数据订阅.md", "zone": "cloud", "reason": "战略事实源" },
+    { "glob": "docs/定价与订单说明.md", "zone": "cloud", "reason": "定价成本与毛利" },
+    { "glob": "docs/数据包交付说明.md", "zone": "cloud", "reason": "交付口径" },
+    { "glob": "docs/迁移授权书模板.md", "zone": "cloud", "reason": "客户授权书" },
+    { "glob": "docs/p9-ai-bot-数据库设计评审.md", "zone": "cloud", "reason": "内部评审" },
+    { "glob": "docs/delivery/**", "zone": "cloud", "reason": "交付物" },
+
+    { "glob": "packages/**", "zone": "cloud", "reason": "数据包本体" },
+    { "glob": "data/downloads/**", "zone": "cloud", "reason": "交付下载物" },
+    { "glob": "backups/**", "zone": "cloud", "reason": "备份" },
+    { "glob": ".env*", "zone": "exclude", "reason": "密钥不随任一仓发布" },
+    { "glob": ".next/**", "zone": "exclude", "reason": "构建产物" },
+    { "glob": "node_modules/**", "zone": "exclude", "reason": "依赖" }
+  ],
+  "notes": [
+    "pricing / pricing.ts 归 core：明码标价是资产，源码用户必须能看见四档价格。",
+    "settings* / admin*（非订单线索漏斗）/ deploy / Dockerfile / tests 其余项归 core：贴牌、部署、质量资产公开。",
+    "nav-crawler 单独一个私有仓，不参与本清单。"
+  ]
+}

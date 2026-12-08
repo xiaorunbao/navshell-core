@@ -1,0 +1,84 @@
+name: CI
+
+# 推送 / PR 时跑：lint + tsc + 容器外的真实 build（连 MySQL service 预渲染）
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    services:
+      # build 阶段要连库预渲染首页，CI 里用 service 容器替代 compose 里的 db
+      db:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: nav
+          MYSQL_USER: nav_app
+          MYSQL_PASSWORD: nav_app_pwd
+          MYSQL_ROOT_PASSWORD: nav_root_pwd
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pnav_root_pwd --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+          --health-start-period=40s
+
+    env:
+      DATABASE_URL: mysql://nav_app:nav_app_pwd@127.0.0.1:3306/nav
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # package.json 的 packageManager 是占位版本号，corepack 会拒装；这里固定用真实存在的 9.15.9
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: 加载种子数据（init.sql）
+        run: node scripts/restore.mjs --file deploy/seed/init.sql --yes
+
+      - name: 登记基线并迁移到最新
+        run: |
+          node scripts/migrate.mjs baseline --upto 010
+          node scripts/migrate.mjs up
+
+      - name: 单元测试（node:test，零依赖）
+        run: pnpm test
+
+      - name: 类型检查
+        run: pnpm exec tsc --noEmit
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: 构建
+        run: pnpm build
+
+      # 构建产物起来后跑真实 HTTP 冒烟：迁移/种子/渲染任何一环坏了都该在 CI 拦下
+      - name: 冒烟（起服务后跑 30+ 条关键路径）
+        run: |
+          pnpm start > /tmp/next.log 2>&1 &
+          for i in $(seq 1 40); do
+            curl -sf http://127.0.0.1:3000/api/health > /dev/null && break
+            sleep 3
+          done
+          node scripts/smoke.mjs
+        env:
+          SMOKE_BASE: http://127.0.0.1:3000
+
+      - name: 失败时输出服务日志
+        if: failure()
+        run: tail -n 120 /tmp/next.log

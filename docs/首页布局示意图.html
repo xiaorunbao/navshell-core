@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>首页布局示意图 · nav-site</title>
+  <style>
+    :root {
+      --bg: #f5f4f8;
+      --panel: #ffffff;
+      --line: #d9d4e6;
+      --text: #2b2440;
+      --muted: #6f6789;
+      --brand: #f1404b;
+      --brand-soft: #fdeaea;
+      --violet: #8618db;
+      --violet-soft: #f0e6fb;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 24px 48px;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+
+    .stage {
+      max-width: 1280px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 18px 50px -30px rgba(70, 15, 221, 0.35);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 56px;
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0 16px;
+      background: #fbfaff;
+    }
+    .header .logo {
+      font-weight: 700; color: var(--brand);
+      width: 84px; height: 28px; border-radius: 8px;
+      background: var(--brand-soft);
+      display: grid; place-items: center; font-size: 13px;
+    }
+    .header .nav { display: flex; gap: 6px; flex: 1; }
+    .header .nav span {
+      font-size: 12px; color: var(--muted);
+      padding: 6px 10px; border-radius: 8px; background: #f1eef7;
+    }
+    .header .actions { display: flex; gap: 8px; }
+    .header .actions span {
+      font-size: 12px; color: var(--muted);
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line);
+    }
+
+    .body { display: grid; grid-template-columns: 200px 1fr; gap: 16px; margin-top: 16px; }
+
+    /* Aside */
+    .aside {
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfaff;
+      padding: 12px;
+      min-height: 520px;
+    }
+    .aside h3 { margin: 0 0 10px; font-size: 13px; }
+    .aside .item {
+      font-size: 12px; color: var(--muted);
+      padding: 8px 10px; border-radius: 8px; background: #f1eef7;
+      margin-bottom: 6px;
+    }
+    .aside .item.active { color: var(--brand); background: var(--brand-soft); font-weight: 600; }
+
+    /* Main column */
+    .main { display: flex; flex-direction: column; gap: 14px; }
+
+    .block {
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      background: #fff;
+      position: relative;
+    }
+    .block .tag {
+      position: absolute; top: -10px; left: 14px;
+      font-size: 11px; font-weight: 700; color: #fff;
+      background: var(--violet);
+      border-radius: 999px; padding: 2px 10px;
+    }
+    .block h3 { margin: 4px 0 6px; font-size: 14px; }
+    .block p { margin: 0; font-size: 12px; color: var(--muted); }
+
+    .hero {
+      background: linear-gradient(115deg, #3a0a6e, #7b17c9 45%, #a026e0);
+      color: #fff;
+      border: none;
+      text-align: center;
+      padding: 26px 16px;
+    }
+    .hero p { color: rgba(255,255,255,0.75); }
+    .hero .search-bar {
+      margin: 16px auto 0; max-width: 460px; height: 38px;
+      background: #fff; border-radius: 12px; display: flex; align-items: center;
+      padding: 0 14px; color: #9aa0b5; font-size: 12px;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 260px; gap: 14px; }
+    .col-left { display: flex; flex-direction: column; gap: 14px; }
+    .rail { display: flex; flex-direction: column; gap: 12px; }
+    .rail .card {
+      border: 1.5px solid var(--line); border-radius: 10px;
+      padding: 12px; background: #fbfaff;
+    }
+    .rail .card h4 { margin: 0 0 6px; font-size: 12px; }
+    .rail .card p { font-size: 11px; }
+
+    .grid-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+    .grid-cards.three { grid-template-columns: repeat(3, 1fr); }
+    .mini {
+      border: 1px dashed var(--line); border-radius: 8px;
+      height: 54px; display: grid; place-items: center;
+      font-size: 11px; color: var(--muted); background: #faf9fc;
+    }
+
+    /* Floating tools */
+    .float {
+      position: fixed; right: 22px; bottom: 22px;
+      display: flex; flex-direction: column; gap: 10px; z-index: 30;
+    }
+    .float button {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1px solid var(--line); background: #fff;
+      font-size: 12px; color: var(--muted); cursor: default;
+      box-shadow: 0 6px 16px -8px rgba(70,15,221,0.4);
+    }
+    .float button.primary { background: var(--violet); color: #fff; border: none; }
+
+    /* Legend */
+    .legend {
+      max-width: 1280px; margin: 18px auto 0;
+      display: flex; flex-wrap: wrap; gap: 16px;
+      font-size: 12px; color: var(--muted);
+    }
+    .legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+
+    .overlay-note {
+      max-width: 1280px; margin: 14px auto 0;
+      font-size: 12px; color: var(--muted);
+      border: 1px dashed var(--line); border-radius: 12px; padding: 12px 16px;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <h1>首页布局示意图（当前实现 · 桌面端）</h1>
+  <p class="sub">基准：≥1200px ｜ 主内容最大宽 1480px ｜ 左栏 238px ｜ 右栏 318px ｜ 编号对应《首页区域切分.md》</p>
+
+  <div class="stage">
+    <!-- 1 Header -->
+    <div class="header">
+      <div class="logo">Logo</div>
+      <div class="nav">
+        <span>快速筛选</span><span>次级导航</span><span>热门网址</span>
+        <span>今日热点</span><span>我的书签</span><span>关于</span><span>投稿收录</span>
+      </div>
+      <div class="actions">
+        <span>搜索</span><span>主题</span><span>登录 / 会员</span>
+      </div>
+    </div>
+
+    <div class="body">
+      <!-- 2 Aside -->
+      <aside class="aside">
+        <h3>站点分类</h3>
+        <div class="item active">常用推荐</div>
+        <div class="item">社区资讯</div>
+        <div class="item">书籍期刊</div>
+        <div class="item">软件游戏</div>
+        <div class="item">常用工具</div>
+        <div class="item">素材资源</div>
+        <div class="item">UED 团队</div>
+        <div class="item">友情链接</div>
+      </aside>
+
+      <div class="main">
+        <!-- 3 Hero -->
+        <section class="block hero">
+          <span class="tag" style="background:#fff;color:#7b17c9">1 HeroSearch</span>
+          <h3>发现值得收藏的好网站</h3>
+          <p>引擎切换 · 标语 · 收录总数 · 热门词 · 底部统计条</p>
+          <div class="search-bar">搜索站点、工具或灵感……</div>
+        </section>
+
+        <!-- 4 Hot -->
+        <section class="block">
+          <span class="tag">2 HotSection 热门网址</span>
+          <h3>热门网址</h3>
+          <p>6 维排序：发布 / 更新 / 浏览 / 点赞 / 收藏 / 评论 ｜ 首屏 12 条 + 加载更多</p>
+          <div class="grid-cards">
+            <div class="mini">SiteCard</div><div class="mini">SiteCard</div>
+            <div class="mini">SiteCard</div><div class="mini">SiteCard</div>
+          </div>
+        </section>
+
+        <!-- 5 Timezone -->
+        <section class="block">
+          <span class="tag">3 TimezoneBar</span>
+          <p>北京 · 马尼拉 · 吉隆坡 · 新加坡 · 东京 · 伦敦 · 中欧 · 美东 · 美西（实时时钟）</p>
+        </section>
+
+        <!-- 6 QueryBar -->
+        <section class="block">
+          <span class="tag">4 QueryBar</span>
+          <p>搜索结果条：当前关键词 + 命中数 + 清除筛选（仅有关键词时出现）</p>
+        </section>
+
+        <!-- 7 two-column -->
+        <div class="two-col">
+          <div class="col-left">
+            <section class="block">
+              <span class="tag">5a LatestListings</span>
+              <h3>最新收录</h3>
+              <p>审核通过的投稿站点（无数据时整块不渲染）</p>
+              <div class="grid-cards three">
+                <div class="mini">投稿卡</div><div class="mini">投稿卡</div><div class="mini">投稿卡</div>
+              </div>
+            </section>
+
+            <section class="block">
+              <span class="tag">5b BlockSection × N</span>
+              <h3>分类区块列表</h3>
+              <p>图标 + 标题 + 计数 ｜ 子分类 Tabs ｜ 更多入口；站点 / 资讯 / 书籍三类卡片</p>
+              <div class="grid-cards three">
+                <div class="mini">SiteCard</div><div class="mini">ArticleCard</div><div class="mini">BookCard</div>
+              </div>
+            </section>
+          </div>
+
+          <!-- 5c Rail -->
+          <aside class="rail">
+            <div class="card"><h4>① PromoCard 推广</h4><p>品牌 banner</p></div>
+            <div class="card"><h4>② StatsCard 统计</h4><p>网址 / 文章 / 分类 / 书籍</p></div>
+            <div class="card"><h4>③ RateCard 汇率</h4><p>演示数据</p></div>
+            <div class="card"><h4>④ HotNewsCard 热点榜</h4><p>多榜单切换 + 刷新</p></div>
+            <div class="card"><h4>⑤ SidebarRankCard 网址榜</h4><p>周 / 日 / 月榜</p></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating tools -->
+  <div class="float">
+    <button class="primary" title="AI 找站">AI</button>
+    <button title="我的书签">♧</button>
+    <button title="在线客服">✉</button>
+    <button title="消息通知">🔔</button>
+    <button title="回到顶部">↑</button>
+  </div>
+
+  <div class="legend">
+    <span><span class="dot" style="background:var(--violet)"></span>主内容区块</span>
+    <span><span class="dot" style="background:var(--brand)"></span>品牌 / 强调位</span>
+    <span><span class="dot" style="background:#f1eef7"></span>导航 / 侧栏</span>
+  </div>
+
+  <div class="overlay-note">
+    <strong>叠加层（非常驻，不占布局流）：</strong>
+    SearchDialog 全局搜索弹窗（⌘K / `/`）｜ 会员提示 Dialog ｜ AI 找站助手 Dialog ｜
+    客服 / 通知提示 Dialog ｜ 移动端导航 Sheet ｜ SiteDetailSheet 站点详情抽屉。
+  </div>
+</body>
+</html>

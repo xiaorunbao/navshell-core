@@ -1,0 +1,75 @@
+# 一键起站（T3-2）：db（MySQL 8.4 + 数据卷）+ web（Next standalone）+ proxy（nginx 8080）
+# 用法：
+#   1) 构建镜像需要能连库（首页要预渲染）：docker compose build
+#      默认连宿主 3307 的本地库；换库用 BUILD_DATABASE_URL=... docker compose build
+#   2) docker compose up -d
+#   3) 首次启动自动登记基线并应用待执行迁移（scripts/migrate.mjs auto），无需手工执行
+name: nav-web
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: nav
+      MYSQL_USER: nav_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-nav_app_pwd}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-nav_root_pwd}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+    volumes:
+      # 数据卷：容器重建不丢库；不要把数据卷打进镜像
+      - nav-db-data:/var/lib/mysql
+      # 初始化数据（仅数据卷为空时执行一次）
+      - ./deploy/seed/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  web:
+    image: nav-web:local
+    build:
+      context: .
+      args:
+        # 构建期连库地址：宿主机本地 MySQL（Docker Desktop 默认支持 host.docker.internal）
+        DATABASE_URL: ${BUILD_DATABASE_URL:-mysql://nav_app:nav_app_pwd@host.docker.internal:3307/nav}
+        APP_URL: ${PUBLIC_APP_URL:-http://localhost:8080}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: mysql://nav_app:${MYSQL_PASSWORD:-nav_app_pwd}@db:3306/nav
+      APP_URL: ${PUBLIC_APP_URL:-http://localhost:8080}
+      # 以下四项没有安全默认值：缺了直接拒绝启动，避免拿源码包就带着公开密钥/默认口令上线
+      NAV_AUTH_SECRET: ${NAV_AUTH_SECRET:?请复制 .env.production.example 为 .env 并设置强随机 NAV_AUTH_SECRET}
+      NAV_LEAD_SECRET: ${NAV_LEAD_SECRET:?请设置独立的 NAV_LEAD_SECRET}
+      NAV_DEMO_ACCOUNT: ${NAV_DEMO_ACCOUNT:-demo}
+      NAV_DEMO_PASSWORD: ${NAV_DEMO_PASSWORD:?请设置至少 12 位的 NAV_DEMO_PASSWORD}
+      NAV_ADMIN_NAME: ${NAV_ADMIN_NAME:-站点管理员}
+      NAV_SETUP_TOKEN: ${NAV_SETUP_TOKEN:-}
+      NAV_SHOW_DEMO: ${NAV_SHOW_DEMO:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  nav-db-data:
